@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Site Clearing Estimator — Davao City</title>
+<style>
+:root{--bl:#1e56a0;--bl2:#eef4fb;--rd:#c0392b;--ln:#c9d4e0;--ink:#17304d}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink);background:#f2f5f9;padding:20px}
+#app{max-width:980px;margin:0 auto;background:#fff;border:1px solid var(--ln);border-radius:10px;padding:24px;box-shadow:0 4px 12px rgba(0,0,0,0.05)}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--bl);padding-bottom:12px;margin-bottom:20px;flex-wrap:wrap;gap:8px}
+h1{margin:0;font-size:18px;color:var(--bl)}
+.actions button{cursor:pointer;border:1px solid var(--bl);background:#fff;color:var(--bl);border-radius:6px;padding:6px 10px;font-weight:600;margin-left:6px}
+.actions button:hover{background:var(--bl2)}
+h2{font-size:14px;color:var(--bl);margin:20px 0 10px;border-bottom:1px solid var(--ln);padding-bottom:4px}
+.grid2{display:flex;gap:24px;flex-wrap:wrap}
+.grid2 > div{flex:1;min-width:300px}
+.scroll{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;margin:10px 0}
+.tbl th,.tbl td{border:1px solid var(--ln);padding:7px;vertical-align:middle}
+.tbl th{background:var(--bl2);text-align:left;font-weight:600}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl input,.tbl select{width:100%;border:1px solid #ccd6e2;border-radius:4px;padding:5px;text-align:right}
+.tbl input[type=text]{text-align:left}
+.qty-header{display:flex;justify-content:space-between;align-items:center;background:var(--bl2);padding:10px 15px;border-radius:6px;border:1px solid var(--ln);margin-bottom:15px}
+.qty-header b{font-size:16px;color:var(--bl)}
+.figsvg{width:100%;height:auto;background:#fbfdff;border:1px solid #e3ebf4;border-radius:8px;margin-top:10px}
+.shp{fill:#e8f1fc;stroke:var(--bl);stroke-width:1.6}
+.dim{stroke:var(--rd);stroke-width:1.2;fill:none}
+.dt{fill:var(--rd);font-size:10px;font-weight:700}
+.ft{fill:var(--bl);font-size:12px;font-weight:700}
+.tt{fill:#5a718c;font-size:10px;font-weight:700;letter-spacing:1px}
+.summary-box{background:#f8fafc;border:1px solid var(--ln);border-radius:8px;padding:15px;margin-top:20px}
+.summary-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--ln)}
+.summary-row:last-child{border-bottom:none}
+.summary-row.total{font-weight:bold;font-size:15px;color:var(--bl);border-top:2px solid var(--bl);margin-top:8px;padding-top:12px}
+.muted{color:#7a8ca0;font-size:11px}
+.eqInfo{margin-top:2px}
+.addbtn{cursor:pointer;border:1px dashed var(--bl);background:var(--bl2);color:var(--bl);border-radius:6px;padding:6px 12px;font-weight:600;margin-top:6px;margin-right:6px}
+.addbtn:hover{background:#dde9f7}
+.addbtn.on{background:var(--bl);color:#fff;border-style:solid}
+button.mini{cursor:pointer;border:1px solid #d66;border-radius:5px;background:#fff;color:#c0392b;padding:2px 8px}
+@media print{
+ body{background:#fff;padding:0}
+ #app{box-shadow:none;border:none;max-width:100%}
+ .actions, .no-print{display:none!important}
+ @page{margin:15mm}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0L10,5L0,10z" fill="#c0392b"/></marker>
+</defs></svg>
+
+<div id="app">
+ <header>
+  <div>
+   <h1>1.00 SITE WORKS</h1>
+   <div class="muted">Site Clearing Estimator · Davao City Rates &amp; DPWH Manpower Output (Aug 2026)</div>
+  </div>
+  <div class="actions no-print">
+   <button id="btnSave" title="Save in this browser — reopen anytime to edit">💾 Save</button>
+   <button id="btnOpen" title="Open a saved project file">📂 Open</button>
+   <button id="btnFile" title="Download project file (like Save As)">📤 Save File</button>
+   <button id="btnNew" title="Start a new estimate">🗒 New</button>
+   <button onclick="window.print()">🖨 Print / PDF</button>
+  </div>
+ </header>
+ <input type="file" id="fileImp" accept=".json" style="display:none">
+
+ <!-- Project Info -->
+ <div class="grid2 no-print" style="margin-bottom:20px">
+  <div><label class="muted">Project Name</label><input type="text" id="pName" style="width:100%;padding:6px;border:1px solid #ccd6e2;border-radius:4px" value="Sample Residential Project"></div>
+  <div><label class="muted">Location</label><input type="text" id="pLoc" style="width:100%;padding:6px;border:1px solid #ccd6e2;border-radius:4px" value="Davao City"></div>
+ </div>
+
+ <!-- Quantity Takeoff -->
+ <div class="qty-header">
+  <span>Qyt. = <b id="dispQty">19.71</b> sq.m. (total of all areas below)</span>
+ </div>
+
+ <div class="grid2">
+  <div>
+   <table class="tbl">
+    <tr><th>Designation</th><th>Length (m)</th><th>Width (m)</th><th style="text-align:center">No. of Units</th><th>Area (m2)</th><th class="no-print" style="width:34px"></th></tr>
+    <tbody id="areaBody"></tbody>
+    <tr id="areaEmpty" style="display:none"><td colspan="6" class="muted">No areas added.</td></tr>
+    <tr><th colspan="4" style="text-align:right">Total</th><th class="num" id="outTotalArea">19.71</th><th class="no-print"></th></tr>
+   </table>
+   <button id="btnAddArea" class="addbtn no-print">＋ Add Area</button>
+   <p class="muted no-print">Add multiple lots/areas — the total drives crew duration, equipment time and all costs.</p>
+  </div>
+  <div>
+   <svg viewBox="0 0 320 200" class="figsvg" id="diagram"></svg>
+  </div>
+ </div>
+
+ <!-- A. Labor Cost -->
+ <h2>A. Labor Cost</h2>
+ <div class="grid2 no-print" style="margin-bottom:4px">
+  <div><label class="muted">Activity Preset (DPWH — loads crew &amp; clearing output)</label>
+   <input type="text" id="actPick" list="actList" placeholder="Select / type activity" style="width:100%;padding:6px;border:1px solid #ccd6e2;border-radius:4px">
+  </div>
+  <div><label class="muted">Clearing Output (m² per man-day — scales with crew size)</label>
+   <input type="number" step="any" id="crewOut" value="250" style="width:100%;padding:6px;border:1px solid #ccd6e2;border-radius:4px;text-align:right">
+  </div>
+ </div>
+ <table class="tbl">
+  <tr>
+   <th colspan="2" style="text-align:center">Manpower Requirement</th>
+   <th rowspan="2" style="text-align:center">Rate per day</th>
+   <th rowspan="2" style="text-align:center">Activity Duration<br><span class="muted">(days)</span></th>
+   <th rowspan="2" style="text-align:center">Total</th>
+   <th rowspan="2" class="no-print" style="width:34px"></th>
+  </tr>
+  <tr><th>Designation</th><th style="text-align:center">Manpower Rqd.</th></tr>
+  <tbody id="labBody"></tbody>
+  <tr id="labEmpty" style="display:none"><td colspan="6" class="muted">No labor added.</td></tr>
+  <tr><th colspan="4" style="text-align:right">Total</th><th class="num" id="outLabGrand">0.00</th><th class="no-print"></th></tr>
+ </table>
+ <div class="muted" id="labInfo" style="margin:4px 0"></div>
+ <button id="btnAddLab" class="addbtn no-print">＋ Add Labor</button>
+ <button id="btnForeman" class="addbtn no-print">＋ Add Foreman (₱1,000/day)</button>
+ <p class="muted no-print">DPWH clearing outputs per man-day (max 10 m disposal): Light bush 250 · Medium 125 · Dense manual 65 · Dense w/ chainsaw 200 · Grubbing sparse 150 / dense 80 · Boulders 150. Duration = Area ÷ (Output × Total Men). Davao rates (Aug 2026, min. wage ₱525 → ₱540 Sept 1): Foreman ₱1,000 · Skilled ₱800 · Semi ₱650 · Laborer ₱550 · Operator ₱900 — all editable.</p>
+ <datalist id="labList"></datalist>
+ <datalist id="actList"></datalist>
+
+ <!-- B. Equipment Cost -->
+ <h2>B. Equipment Cost</h2>
+ <div class="grid2 no-print" style="margin-bottom:4px">
+  <div><label class="muted">Transform equipment columns to:</label>
+   <div style="display:flex;gap:6px">
+    <button id="btnDays" class="addbtn on">📅 Days</button>
+    <button id="btnHours" class="addbtn">⏱ Hours</button>
+   </div>
+  </div>
+  <div class="muted" style="align-self:end;padding-bottom:6px">Switching converts Output, Fuel &amp; Rate (× or ÷ Working Hours/Day) and recomputes Duration, Fuel Used &amp; Cost in that unit.</div>
+ </div>
+ <div class="scroll">
+ <table class="tbl">
+  <tr>
+   <th>Designation</th>
+   <th style="text-align:center">No. of Units</th>
+   <th style="text-align:center">Output<br><span class="muted" id="eqProdU">(m²/day)</span></th>
+   <th style="text-align:center">Fuel<br><span class="muted" id="eqFuelU">(L/day)</span></th>
+   <th style="text-align:center">Rate<br><span class="muted" id="eqRateU">(₱/day)</span></th>
+   <th style="text-align:center">Duration<br><span class="muted" id="eqDurU">(days)</span></th>
+   <th style="text-align:center">Fuel Used<br><span class="muted">(L)</span></th>
+   <th style="text-align:center">Total</th>
+   <th class="no-print" style="width:34px"></th>
+  </tr>
+  <tbody id="eqBody"></tbody>
+  <tr id="eqEmpty"><td colspan="9" class="muted">No equipment added.</td></tr>
+  <tr><th colspan="7" style="text-align:right">Total (rental only)</th><th class="num" id="outEqGrand">0.00</th><th class="no-print"></th></tr>
+ </table>
+ </div>
+ <div class="muted" id="eqFuelInfo" style="margin:4px 0"></div>
+ <button id="btnAddEq" class="addbtn no-print">＋ Add Equipment</button>
+ <button id="btnSendFuel" class="addbtn no-print">→ Send Fuel to Section C as Diesel</button>
+ <p class="muted no-print">Fuel Used = billed Duration × Fuel rate × Units (matches the rental period, e.g. 1 day × 160 L/day = 160 L). Fuel is consumption only — cost it under C if desired.</p>
+ <datalist id="eqList"></datalist>
+
+ <!-- C. Fuel & Electricity Consumption -->
+ <h2>C. Fuel &amp; Electricity Consumption</h2>
+ <table class="tbl">
+  <tr>
+   <th style="text-align:center">Type</th>
+   <th>Description</th>
+   <th style="text-align:center">Quantity</th>
+   <th style="text-align:center">Unit</th>
+   <th style="text-align:center">Unit Price (₱)</th>
+   <th style="text-align:center">Total</th>
+   <th class="no-print" style="width:34px"></th>
+  </tr>
+  <tbody id="feBody"></tbody>
+  <tr id="feEmpty"><td colspan="7" class="muted">No fuel / electricity items added.</td></tr>
+  <tr><th colspan="5" style="text-align:right">Total</th><th class="num" id="outFeGrand">0.00</th><th class="no-print"></th></tr>
+ </table>
+ <div class="muted" id="feInfo" style="margin:4px 0"></div>
+ <button id="btnAddFuel" class="addbtn no-print">＋ Add Fuel (Diesel ₱63/L)</button>
+ <button id="btnAddElec" class="addbtn no-print">＋ Add Electricity (₱12.50/kWh)</button>
+ <p class="muted no-print">Presets auto-fill prices (editable, Davao Aug 2026 approx.): Diesel ₱63/L · Gasoline ₱68/L · Electricity ₱12.50/kWh. Typing a name (any capitalization) auto-fills unit &amp; price. ✕ removes a row.</p>
+ <datalist id="feList"></datalist>
+
+ <!-- D. Settings & Summary -->
+ <div class="grid2">
+  <div class="no-print" style="flex:1">
+   <h2>D. Settings</h2>
+   <table class="tbl">
+    <tr><td>Profit %</td><td><input type="number" step="any" id="setProf" value="10"></td></tr>
+    <tr><td>O.C.M. %</td><td><input type="number" step="any" id="setOcm" value="15"></td></tr>
+    <tr><td>V.A.T. %</td><td><input type="number" step="any" id="setVat" value="5"></td></tr>
+    <tr><td>Working Hours per Day (hr↔day conversion)</td><td><input type="number" step="any" id="hrsDay" value="8"></td></tr>
+    <tr><td>Round up duration</td><td style="text-align:center"><input type="checkbox" id="setRound" checked style="width:auto"></td></tr>
+   </table>
+   <p class="muted">*VAT applied on (Direct + Profit + OCM). Direct = Labor + Equipment (rental) + Fuel/Electric. Labor days = Area ÷ (Output × Men); Equipment time = Area ÷ (Output × Units) in the selected unit. Auto-saves; 💾/📂/📤 manage files like Word/Excel.</p>
+  </div>
+  
+  <div style="flex:1">
+   <div class="summary-box">
+    <div class="summary-row"><span>Direct Cost</span><b id="sumDir">0.00</b></div>
+    <div class="summary-row"><span>Profit</span><b id="sumProf">0.00</b></div>
+    <div class="summary-row"><span>O.C.M.</span><b id="sumOcm">0.00</b></div>
+    <div class="summary-row"><span>V.A.T.</span><b id="sumVat">0.00</b></div>
+    <div class="summary-row"><span>Total Indirect</span><b id="sumInd">0.00</b></div>
+    <div class="summary-row"><span>Total Cost of Item</span><b id="sumTot">0.00</b></div>
+    <div class="summary-row"><span>Unit Cost</span><b id="sumUnit">0.00</b></div>
+    <div class="summary-row total"><span>Adjusted Cost</span><b id="sumAdj">0.00</b></div>
+   </div>
+  </div>
+ </div>
+ 
+ <div style="margin-top:30px; border-top:1px solid #ccc; padding-top:10px; font-size:11px; color:#888; display:flex;justify-content:space-between">
+  <span>Project: <span id="printProj"></span></span>
+  <span>Generated by Site Clearing Estimator</span>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(n,d=2)=>(+n||0).toLocaleString('en-PH',{minimumFractionDigits:d,maximumFractionDigits:d});
+const CUR=()=>'₱';
+const LS='biesClearing1';
+const ci=(db,v)=>db[Object.keys(db).find(k=>k.toLowerCase()===String(v).toLowerCase())];
+let eqMode='Days';
+const dayH=()=>+$('hrsDay').value||8;
+
+/* ===== DATABASES ===== */
+const LAB_DB={
+ 'Construction Foreman':1000,'Leadman':850,'Skilled Carpenter':800,'Skilled Mason':800,
+ 'Steelman / Bar Bender':800,'Tile Setter':800,'Painter':750,'Plumber':800,'Electrician':800,
+ 'Welder':850,'Heavy Equipment Operator':900,'Skilled Worker':800,'Semi-Skilled Worker':650,
+ 'Construction Helper / Laborer':550,'General Laborer':550};
+const ACT_DB={
+ 'Light Bush Clearing':{crew:[['Construction Foreman',1],['General Laborer',4]],out:250},
+ 'Medium Bush Clearing':{crew:[['Construction Foreman',1],['General Laborer',6]],out:125},
+ 'Dense Bush Clearing – Manual':{crew:[['Construction Foreman',1],['General Laborer',8]],out:65},
+ 'Dense Clearing – Chainsaw':{crew:[['Construction Foreman',1],['Skilled Worker',2]],out:200},
+ 'Grubbing – Sparse Vegetation':{crew:[['Construction Foreman',1],['General Laborer',6]],out:150},
+ 'Grubbing – Dense Vegetation':{crew:[['Construction Foreman',1],['General Laborer',8]],out:80},
+ 'Boulder Removal – Loose':{crew:[['Construction Foreman',1],['General Laborer',6]],out:150}};
+const EQ_DB={ /* hourly base values */
+ 'Bulldozer D6':{size:'D6',cap:'—',prod:500,fuel:20,rate:2800},
+ 'Excavator 20-ton (0.80 m³)':{size:'20-ton',cap:'0.80 m³',prod:300,fuel:18,rate:2500},
+ 'Excavator 20-ton (1.00 m³)':{size:'20-ton',cap:'1.00 m³',prod:350,fuel:20,rate:2700},
+ 'Backhoe Loader (0.80 m³)':{size:'Standard',cap:'0.80 m³',prod:200,fuel:12,rate:1900},
+ 'Mini Excavator 3-ton':{size:'3-ton',cap:'0.15 m³',prod:80,fuel:6,rate:1300},
+ 'Wheel Loader (1.50 m³)':{size:'Standard',cap:'1.50 m³',prod:400,fuel:15,rate:2300},
+ 'Skid Steer (0.50 m³)':{size:'Standard',cap:'0.50 m³',prod:200,fuel:8,rate:1400},
+ 'Dump Truck 6-Wheeler (6 m³)':{size:'6-Wheeler',cap:'6 m³',prod:300,fuel:10,rate:1300},
+ 'Dump Truck 10-Wheeler (10 m³)':{size:'10-Wheeler',cap:'10 m³',prod:350,fuel:14,rate:1700},
+ 'Dump Truck 12-Wheeler (12 m³)':{size:'12-Wheeler',cap:'12 m³',prod:400,fuel:16,rate:2000},
+ 'Motor Grader 140 HP':{size:'140 HP',cap:'—',prod:800,fuel:15,rate:2600},
+ 'Vibratory Roller 10 MT':{size:'10 MT',cap:'10 MT',prod:600,fuel:12,rate:1600},
+ 'Water Truck 10,000 L':{size:'10,000 L',cap:'10,000 L',prod:800,fuel:10,rate:1300},
+ 'Water Truck 16,000 L':{size:'16,000 L',cap:'16,000 L',prod:900,fuel:12,rate:1500},
+ 'Chainsaw 20 in.':{size:'20 in. bar',cap:'—',prod:60,fuel:1.5,rate:150},
+ 'Brush Cutter 2 HP':{size:'2 HP',cap:'—',prod:150,fuel:0.8,rate:100},
+ 'Plate Compactor 5 HP':{size:'5 HP',cap:'—',prod:60,fuel:1,rate:250}};
+const FE_DB={
+ 'Diesel':{type:'Fuel',unit:'L',price:63},
+ 'Gasoline':{type:'Fuel',unit:'L',price:68},
+ 'Electricity':{type:'Electricity',unit:'kWh',price:12.5},
+ 'Electricity (site lighting)':{type:'Electricity',unit:'kWh',price:12.5},
+ 'Electricity (tool charging)':{type:'Electricity',unit:'kWh',price:12.5}};
+
+$('labList').innerHTML=Object.keys(LAB_DB).map(n=>`<option value="${n}">`).join('');
+$('actList').innerHTML=Object.keys(ACT_DB).map(n=>`<option value="${n}">`).join('');
+$('eqList').innerHTML=Object.keys(EQ_DB).map(n=>`<option value="${n}">`).join('');
+$('feList').innerHTML=Object.keys(FE_DB).map(n=>`<option value="${n}">`).join('');
+
+/* ---- Row builders ---- */
+function addAreaRow(desc,L,W,n){
+ const tr=document.createElement('tr');
+ tr.innerHTML=`<td><input type="text" class="aDesc" value="${desc||''}" placeholder="e.g. Area of building / Lot 2"></td>
+ <td><input type="number" step="any" class="aL" value="${L||0}"></td>
+ <td><input type="number" step="any" class="aW" value="${W||0}"></td>
+ <td style="text-align:center"><input type="number" step="1" min="1" class="aN" value="${n||1}" style="text-align:center"></td>
+ <td class="num aArea">0.00</td>
+ <td class="no-print" style="text-align:center"><button class="mini areaDel" title="Remove">✕</button></td>`;
+ $('areaBody').appendChild(tr);
+}
+function addLabRow(name,men,rate){
+ const tr=document.createElement('tr');
+ tr.innerHTML=`<td><input type="text" class="labName" list="labList" value="${name||''}" placeholder="Select / type classification"></td>
+ <td style="text-align:center"><input type="number" step="any" min="0" class="labMen" value="${men||1}" style="text-align:center"></td>
+ <td><input type="number" step="any" class="labRate" value="${rate||0}"></td>
+ <td class="num labDays">0</td>
+ <td class="num labTotal">0.00</td>
+ <td class="no-print" style="text-align:center"><button class="mini labDel" title="Remove">✕</button></td>`;
+ $('labBody').appendChild(tr);
+}
+function addEqRow(o){
+ if(typeof o==='string')o={name:o}; o=o||{};
+ const d=EQ_DB[o.name]||{size:'',cap:'',prod:100,fuel:0,rate:0};
+ const units=o.units||1;
+ let prod=o.prod, fuel=o.fuel, rate=o.rate;
+ if(prod==null){ // fresh add → convert hourly DB into current mode
+  const H=dayH();
+  prod=eqMode==='Days'?d.prod*H:d.prod;
+  fuel=eqMode==='Days'?d.fuel*H:d.fuel;
+  rate=eqMode==='Days'?d.rate*H:d.rate;
+ }
+ const tr=document.createElement('tr');
+ tr.innerHTML=`<td><input type="text" class="eqName" list="eqList" value="${o.name||''}" placeholder="Select / type equipment"><div class="muted eqInfo">${d.size?d.size+' · '+d.cap:''}</div></td>
+ <td style="text-align:center"><input type="number" step="1" min="1" class="eqUnits" value="${units}" style="text-align:center"></td>
+ <td><input type="number" step="any" class="eqProd" value="${+prod.toFixed(2)}"></td>
+ <td><input type="number" step="any" class="eqFuel" value="${+fuel.toFixed(2)}"></td>
+ <td><input type="number" step="any" class="eqRate" value="${+rate.toFixed(2)}"></td>
+ <td class="num eqDays">0</td>
+ <td class="num eqFuelUsed">0.0</td>
+ <td class="num eqTotal">0.00</td>
+ <td class="no-print" style="text-align:center"><button class="mini eqDel" title="Remove">✕</button></td>`;
+ $('eqBody').appendChild(tr);
+}
+function addFERow(a,b){
+ let type,name,qty=0,unit,price;
+ if(typeof a==='object'){({type,name,qty,unit,price}=a);}else{type=a;name=b;}
+ const d=ci(FE_DB,name)||{};
+ unit=unit??d.unit??(type==='Electricity'?'kWh':'L');
+ price=price??d.price??0;
+ const tr=document.createElement('tr');
+ tr.innerHTML=`<td style="text-align:center"><select class="feType"><option value="Fuel" ${type!=='Electricity'?'selected':''}>Fuel</option><option value="Electricity" ${type==='Electricity'?'selected':''}>Electricity</option></select></td>
+ <td><input type="text" class="feName" list="feList" value="${name||''}" placeholder="Select / type (Diesel, Gasoline, Electricity…)"></td>
+ <td><input type="number" step="any" class="feQty" value="${qty||0}"></td>
+ <td style="text-align:center"><input type="text" class="feUnit" value="${unit}" style="text-align:center"></td>
+ <td><input type="number" step="any" class="fePrice" value="${price}"></td>
+ <td class="num feTotal">0.00</td>
+ <td class="no-print" style="text-align:center"><button class="mini feDel" title="Remove">✕</button></td>`;
+ $('feBody').appendChild(tr);
+}
+function loadActivity(name){
+ const a=ACT_DB[name]; if(!a)return;
+ $('labBody').innerHTML='';
+ a.crew.forEach(([cls,n])=>addLabRow(cls,n,LAB_DB[cls]||0));
+ $('crewOut').value=a.out;
+}
+
+/* ---- B unit transform ---- */
+function eqHeaders(){
+ const d=eqMode==='Days';
+ $('eqProdU').textContent=d?'(m²/day)':'(m²/hr)';
+ $('eqFuelU').textContent=d?'(L/day)':'(L/hr)';
+ $('eqRateU').textContent=d?'(₱/day)':'(₱/hr)';
+ $('eqDurU').textContent=d?'(days)':'(hrs)';
+ $('btnDays').classList.toggle('on',d);
+ $('btnHours').classList.toggle('on',!d);
+}
+function setEqMode(m){
+ if(m===eqMode)return;
+ const H=dayH(), f=m==='Hours'?1/H:H;
+ document.querySelectorAll('#eqBody tr').forEach(tr=>{
+  ['eqProd','eqFuel','eqRate'].forEach(c=>{const el=tr.querySelector(c);el.value=+((+el.value||0)*f).toFixed(2);});
+ });
+ eqMode=m; eqHeaders(); calculate();
+}
+$('btnDays').addEventListener('click',()=>setEqMode('Days'));
+$('btnHours').addEventListener('click',()=>setEqMode('Hours'));
+
+/* ---- Diagram ---- */
+function singleFig(L,W,A){
+ const s=Math.min(130/(L||1),48/(W||1));
+ const w=(L||1)*s,h=(W||1)*s,x=160-w/2,y=100-h/2;
+ return `<text x="6" y="14" class="tt">PLAN VIEW</text>
+ <rect x="${x}" y="${y}" width="${w}" height="${h}" class="shp"/>
+ <line x1="${x}" y1="${y-14}" x2="${x+w}" y2="${y-14}" class="dim" marker-start="url(#arr)" marker-end="url(#arr)"/>
+ <text x="${x+w/2}" y="${y-18}" class="dt" text-anchor="middle">${fmt(L)} m</text>
+ <line x1="${x-14}" y1="${y}" x2="${x-14}" y2="${y+h}" class="dim" marker-start="url(#arr)" marker-end="url(#arr)"/>
+ <text x="${x-18}" y="${y+h/2+4}" class="dt" text-anchor="end">${fmt(W)} m</text>
+ <text x="${x+w/2}" y="${y+h/2+4}" class="ft" text-anchor="middle">A = ${fmt(A)} m²</text>`;
+}
+function multiFig(rows,total){
+ let cells='';
+ rows.slice(0,6).forEach((r,i)=>{
+  const cx=8+(i%2)*158, cy=22+Math.floor(i/2)*58;
+  const L=r.L||1,W=r.W||1,s=Math.min(120/L,38/W);
+  const w=L*s,h=W*s,x=cx+(146-w)/2,y=cy+(40-h)/2;
+  cells+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" class="shp"/>
+  <text x="${cx+73}" y="${cy+50}" class="dt" text-anchor="middle">${fmt(r.L)}×${fmt(r.W)} = ${fmt(r.area)} m²</text>`;
+ });
+ const extra=rows.length>6?`<text x="160" y="197" class="ft" text-anchor="middle">+${rows.length-6} more…</text>`:'';
+ return `<text x="6" y="14" class="tt">PLAN VIEW — TOTAL A = ${fmt(total)} m²</text>`+cells+extra;
+}
+
+/* ---- Save / Open / Export ---- */
+function collect(){return{
+ pName:$('pName').value,pLoc:$('pLoc').value,unitMode:eqMode,
+ areas:[...document.querySelectorAll('#areaBody tr')].map(tr=>({d:tr.querySelector('.aDesc').value,L:+tr.querySelector('.aL').value||0,W:+tr.querySelector('.aW').value||0,n:+tr.querySelector('.aN').value||1})),
+ act:$('actPick').value,crewOut:+$('crewOut').value||0,
+ labor:[...document.querySelectorAll('#labBody tr')].map(tr=>({name:tr.querySelector('.labName').value,men:+tr.querySelector('.labMen').value||0,rate:+tr.querySelector('.labRate').value||0})),
+ equip:[...document.querySelectorAll('#eqBody tr')].map(tr=>({name:tr.querySelector('.eqName').value,units:+tr.querySelector('.eqUnits').value||1,prod:+tr.querySelector('.eqProd').value||0,fuel:+tr.querySelector('.eqFuel').value||0,rate:+tr.querySelector('.eqRate').value||0})),
+ fe:[...document.querySelectorAll('#feBody tr')].map(tr=>({type:tr.querySelector('.feType').value,name:tr.querySelector('.feName').value,qty:+tr.querySelector('.feQty').value||0,unit:tr.querySelector('.feUnit').value,price:+tr.querySelector('.fePrice').value||0})),
+ set:{prof:+$('setProf').value||0,ocm:+$('setOcm').value||0,vat:+$('setVat').value||0,hrsDay:+$('hrsDay').value||8,round:$('setRound').checked}};}
+function restore(s){
+ $('pName').value=s.pName||'';$('pLoc').value=s.pLoc||'';
+ $('areaBody').innerHTML='';(s.areas||[]).forEach(a=>addAreaRow(a.d,a.L,a.W,a.n));
+ $('labBody').innerHTML='';(s.labor||[]).forEach(r=>addLabRow(r.name,r.men,r.rate));
+ $('feBody').innerHTML='';(s.fe||[]).forEach(r=>addFERow(r));
+ const st=s.set||{};$('hrsDay').value=st.hrsDay??8;
+ eqMode=s.unitMode||'Days';
+ $('eqBody').innerHTML='';(s.equip||[]).forEach(r=>addEqRow(r));
+ $('actPick').value=s.act||'';$('crewOut').value=s.crewOut||250;
+ $('setProf').value=st.prof??10;$('setOcm').value=st.ocm??15;$('setVat').value=st.vat??5;$('setRound').checked=st.round!==false;
+ eqHeaders();
+}
+function saveNow(){try{localStorage.setItem(LS,JSON.stringify(collect()));return true}catch(e){return false}}
+let saveT;const queueSave=()=>{clearTimeout(saveT);saveT=setTimeout(saveNow,400)};
+$('btnSave').addEventListener('click',()=>{alert(saveNow()?'✅ Project saved in this browser.\nReopen this page anytime to continue editing.':'Save failed.');});
+$('btnNew').addEventListener('click',()=>{if(confirm('Start a NEW estimate? Current saved data in this browser will be cleared.')){localStorage.removeItem(LS);location.reload();}});
+$('btnFile').addEventListener('click',()=>{const b=new Blob([JSON.stringify(collect(),null,1)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=($('pName').value||'project')+'-site-clearing.json';a.click();URL.revokeObjectURL(u);});
+$('btnOpen').addEventListener('click',()=>$('fileImp').click());
+$('fileImp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{restore(JSON.parse(r.result));calculate();alert('📂 Project opened — fully editable.');}catch(err){alert('Invalid project file.')}};r.readAsText(f);e.target.value='';});
+
+/* ---- Buttons ---- */
+$('btnAddArea').addEventListener('click',()=>{addAreaRow();calculate();});
+$('btnAddLab').addEventListener('click',()=>{addLabRow();calculate();});
+$('btnAddEq').addEventListener('click',()=>{addEqRow();calculate();});
+$('btnAddFuel').addEventListener('click',()=>{addFERow('Fuel','Diesel');calculate();});
+$('btnAddElec').addEventListener('click',()=>{addFERow('Electricity','Electricity');calculate();});
+let lastEqFuel=0;
+$('btnSendFuel').addEventListener('click',()=>{
+ if(lastEqFuel<=0){alert('No equipment fuel consumption yet.');return;}
+ const row=[...document.querySelectorAll('#feBody tr')].find(tr=>tr.querySelector('.feName').value==='Diesel');
+ if(row){row.querySelector('.feQty').value=Math.ceil(lastEqFuel*100)/100;}
+ else{addFERow('Fuel','Diesel');$('feBody').lastElementChild.querySelector('.feQty').value=Math.ceil(lastEqFuel*100)/100;}
+ calculate();
+});
+$('btnForeman').addEventListener('click',()=>{
+ const f=[...document.querySelectorAll('#labBody tr')].find(tr=>/foreman/i.test(tr.querySelector('.labName').value));
+ if(f){f.remove();}else{addLabRow('Construction Foreman',1,1000);}
+ calculate();
+});
+$('areaBody').addEventListener('click',e=>{if(e.target.classList.contains('areaDel')){e.target.closest('tr').remove();calculate();}});
+$('labBody').addEventListener('click',e=>{if(e.target.classList.contains('labDel')){e.target.closest('tr').remove();calculate();}});
+$('eqBody').addEventListener('click',e=>{if(e.target.classList.contains('eqDel')){e.target.closest('tr').remove();calculate();}});
+$('feBody').addEventListener('click',e=>{if(e.target.classList.contains('feDel')){e.target.closest('tr').remove();calculate();}});
+
+function updateForemanBtn(){
+ const exists=[...document.querySelectorAll('#labBody .labName')].some(i=>/foreman/i.test(i.value));
+ $('btnForeman').textContent=exists?'− Remove Foreman':'＋ Add Foreman (₱1,000/day)';
+}
+
+function calculate(){
+ // 1. Areas
+ let area=0; const rowData=[];
+ document.querySelectorAll('#areaBody tr').forEach(tr=>{
+  const L=+tr.querySelector('.aL').value||0;
+  const W=+tr.querySelector('.aW').value||0;
+  const n=+tr.querySelector('.aN').value||1;
+  const a=L*W*n; area+=a;
+  tr.querySelector('.aArea').textContent=fmt(a);
+  rowData.push({L,W,area:a});
+ });
+ $('areaEmpty').style.display=rowData.length?'none':'';
+ $('dispQty').textContent=fmt(area);
+ $('outTotalArea').textContent=fmt(area);
+ $('diagram').innerHTML=rowData.length===1?singleFig(rowData[0].L,rowData[0].W,area):multiFig(rowData,area);
+
+ // 2. Settings
+ const roundUp=$('setRound').checked;
+ const pPct=+$('setProf').value||0, oPct=+$('setOcm').value||0, vPct=+$('setVat').value||0;
+ const outMan=+$('crewOut').value||1;
+
+ // 3. Labor
+ const labRows=[...document.querySelectorAll('#labBody tr')].map(tr=>({tr,
+  men:+tr.querySelector('.labMen').value||0, rate:+tr.querySelector('.labRate').value||0}));
+ const totalMen=labRows.reduce((a,r)=>a+r.men,0);
+ const crewPerDay=outMan*totalMen;
+ let labDays=area>0&&crewPerDay>0?area/crewPerDay:0;
+ if(roundUp)labDays=Math.ceil(labDays);
+ let laborGrand=0, crewDaily=0;
+ labRows.forEach(r=>{
+  const t=labDays*r.men*r.rate;
+  laborGrand+=t; crewDaily+=r.men*r.rate;
+  r.tr.querySelector('.labDays').textContent=fmt(labDays,roundUp?0:2);
+  r.tr.querySelector('.labTotal').textContent=fmt(t);
+ });
+ $('labEmpty').style.display=labRows.length?'none':'';
+ $('outLabGrand').textContent=fmt(laborGrand);
+ $('labInfo').innerHTML=labRows.length?`Output ${fmt(outMan)} m²/man-day × ${fmt(totalMen)} men = <b>${fmt(crewPerDay)} m²/day</b> → Duration = <b>${fmt(labDays,roundUp?0:2)} day(s)</b> · Crew Daily Cost = <b>${CUR()}${fmt(crewDaily)}</b>${crewPerDay>0?` · Labor Cost = <b>${CUR()}${fmt(crewDaily/crewPerDay)}/m²</b>`:''}`:'';
+ updateForemanBtn();
+
+ // 4. Equipment — Fuel Used now tied to the BILLED duration
+ let eqGrand=0; lastEqFuel=0;
+ document.querySelectorAll('#eqBody tr').forEach(tr=>{
+  const u=+tr.querySelector('.eqUnits').value||1;
+  const p=+tr.querySelector('.eqProd').value||1;  // m²/day or m²/hr
+  const f=+tr.querySelector('.eqFuel').value||0;  // L/day or L/hr
+  const r=+tr.querySelector('.eqRate').value||0;  // ₱/day or ₱/hr
+  const timeEach=area>0?area/(p*u):0;
+  const billed=roundUp?Math.ceil(timeEach):timeEach;
+  const cost=billed*u*r;
+  const fuelUsed=billed*u*f;   // FIXED: matches the billed rental period
+  eqGrand+=cost; lastEqFuel+=fuelUsed;
+  tr.querySelector('.eqDays').textContent=fmt(billed,roundUp?0:2);
+  tr.querySelector('.eqFuelUsed').textContent=fmt(fuelUsed,1);
+  tr.querySelector('.eqTotal').textContent=fmt(cost);
+ });
+ const eqCount=document.querySelectorAll('#eqBody tr').length;
+ $('eqEmpty').style.display=eqCount?'none':'';
+ $('outEqGrand').textContent=fmt(eqGrand);
+ $('eqFuelInfo').innerHTML=eqCount?`Total equipment fuel consumption = <b>${fmt(lastEqFuel,1)} L</b> (based on billed ${eqMode.toLowerCase()} — not costed here; use "Send to Section C" or add manually).`:'';
+
+ // 5. Fuel & Electricity
+ let feGrand=0, fuelSub=0, elecSub=0;
+ const feRows=document.querySelectorAll('#feBody tr');
+ feRows.forEach(tr=>{
+  const q=+tr.querySelector('.feQty').value||0;
+  const p=+tr.querySelector('.fePrice').value||0;
+  const t=q*p; feGrand+=t;
+  if(tr.querySelector('.feType').value==='Electricity')elecSub+=t; else fuelSub+=t;
+  tr.querySelector('.feTotal').textContent=fmt(t);
+ });
+ $('feEmpty').style.display=feRows.length?'none':'';
+ $('outFeGrand').textContent=fmt(feGrand);
+ $('feInfo').innerHTML=feRows.length?`Fuel subtotal = <b>${CUR()}${fmt(fuelSub)}</b> · Electricity subtotal = <b>${CUR()}${fmt(elecSub)}</b>`:'';
+
+ // 6. Summary
+ const directCost=laborGrand+eqGrand+feGrand;
+ const profit=directCost*(pPct/100);
+ const ocm=directCost*(oPct/100);
+ const vat=(directCost+profit+ocm)*(vPct/100);
+ const indirect=profit+ocm+vat;
+ const totalCost=directCost+indirect;
+ const unitCost=area>0?totalCost/area:0;
+ const adjustedCost=Math.round(totalCost*100)/100;
+
+ $('sumDir').textContent=fmt(directCost);
+ $('sumProf').textContent=fmt(profit);
+ $('sumOcm').textContent=fmt(ocm);
+ $('sumVat').textContent=fmt(vat);
+ $('sumInd').textContent=fmt(indirect);
+ $('sumTot').textContent=fmt(totalCost);
+ $('sumUnit').textContent=fmt(unitCost);
+ $('sumAdj').textContent=fmt(adjustedCost);
+ $('printProj').textContent=$('pName').value+' - '+$('pLoc').value;
+
+ queueSave();
+}
+
+/* Global listeners with case-insensitive auto-fill */
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='actPick'&&ci(ACT_DB,t.value)){loadActivity(Object.keys(ACT_DB).find(k=>k.toLowerCase()===t.value.toLowerCase()));}
+ if(t.classList.contains('labName')){const r=ci(LAB_DB,t.value);if(r!==undefined)t.closest('tr').querySelector('.labRate').value=r;}
+ if(t.classList.contains('eqName')){const dd=ci(EQ_DB,t.value);if(dd){const tr=t.closest('tr'),H=dayH();
+  const k=eqMode==='Days'?H:1;
+  tr.querySelector('.eqProd').value=+(dd.prod*k).toFixed(2);tr.querySelector('.eqFuel').value=+(dd.fuel*k).toFixed(2);tr.querySelector('.eqRate').value=+(dd.rate*k).toFixed(2);
+  tr.querySelector('.eqInfo').textContent=dd.size+' · '+dd.cap;}}
+ if(t.classList.contains('feName')){const dd=ci(FE_DB,t.value);if(dd){const tr=t.closest('tr');
+  tr.querySelector('.feType').value=dd.type;tr.querySelector('.feUnit').value=dd.unit;tr.querySelector('.fePrice').value=dd.price;}}
+ calculate();
+});
+document.addEventListener('change',calculate);
+
+/* Initial state */
+eqHeaders();
+let saved=null; try{saved=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(saved&&saved.areas){restore(saved);}
+else{
+ addAreaRow('Area of building',7.3,2.7,1);
+ $('actPick').value='Light Bush Clearing';
+ loadActivity('Light Bush Clearing');
+}
+calculate();
+</script>
+</body>
+</html>
